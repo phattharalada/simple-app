@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Local Storage App</title>
+  <style>
+    :root {
+      --bg: #f3f7ff;
+      --card: #ffffff;
+      --text: #1c2430;
+      --primary: #1f6feb;
+      --border: #d0d7de;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background: linear-gradient(140deg, #eef4ff, #f8fbff 40%, #eef8f5);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: min(560px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      font-size: 1.5rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: #5c6773;
+    }
+
+    ul {
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Simple Data Store</h1>
+    <p>Data is saved in your browser using <code>localStorage</code>.</p>
+
+    <div class="row">
+      <input id="valueInput" type="text" placeholder="Type value and click Save" />
+      <button id="saveBtn">Save</button>
+    </div>
+
+    <div class="row">
+      <button id="clearBtn" class="secondary">Clear All</button>
+    </div>
+
+    <ul id="items"></ul>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'simple-app-items';
+    const valueInput = document.getElementById('valueInput');
+    const saveBtn = document.getElementById('saveBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const itemsEl = document.getElementById('items');
+
+    function getItems() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function setItems(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function render() {
+      const items = getItems();
+      itemsEl.innerHTML = '';
+
+      if (!items.length) {
+        const li = document.createElement('li');
+        li.textContent = 'No saved data yet';
+        itemsEl.appendChild(li);
+        return;
+      }
+
+      items.forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        itemsEl.appendChild(li);
+      });
+    }
+
+    saveBtn.addEventListener('click', () => {
+      const value = valueInput.value.trim();
+      if (!value) return;
+
+      const items = getItems();
+      items.push(value);
+      setItems(items);
+
+      valueInput.value = '';
+      valueInput.focus();
+      render();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
